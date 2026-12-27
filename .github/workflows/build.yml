@@ -24,7 +24,14 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+          packages: platform-tools
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
 
       - name: Install Android SDK 36
         run: |
@@ -39,11 +46,14 @@ jobs:
         run: |
           mkdir extracted
           unzip -q AppLock.zip -d extracted
+
           PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
+
           if [ "$PROJECT_DIR" = "." ] || [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
             echo "Project settings.gradle.kts not found"
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Debug APK
